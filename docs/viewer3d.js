@@ -1,173 +1,270 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-const stages = Array.from(document.querySelectorAll(".viewer-stage[data-src]"));
+const gridEls = Array.from(document.querySelectorAll(".viewer-grid[data-viewer-grid]"));
 
-if (stages.length > 0 && window.location.protocol !== "file:") {
-    initThreeViewers(stages);
+if (gridEls.length > 0 && window.location.protocol !== "file:") {
+    initVesselViewers(gridEls);
 }
 
-function initThreeViewers(stageEls) {
+function initVesselViewers(grids) {
     const loader = new GLTFLoader();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: "high-performance",
-    });
-    renderer.setPixelRatio(dpr);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    const groups = new Map();
+    const allPanes = [];
 
-    let rendererW = 0;
-    let rendererH = 0;
-    let rafId = null;
+    for (const gridEl of grids) {
+        const groupId = gridEl.dataset.viewerGrid;
+        const canvas = gridEl.querySelector("canvas.vessel-webgl-canvas");
+        const stageEls = Array.from(gridEl.querySelectorAll(".viewer-stage[data-src]"));
 
-    const panes = stageEls.map((stageEl) => {
-        const canvas = stageEl.querySelector("canvas.viewer-canvas");
-        const statusEl = stageEl.querySelector(".viewer-status");
-        const statusTextEl = stageEl.querySelector(".viewer-status-text");
-        const ctx = canvas.getContext("2d");
-
-        const scene = new THREE.Scene();
-
-        // Studio 3-point lighting for crisp ceramic/voxel shading
-        const hemi = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.35);
-        scene.add(hemi);
-
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
-        keyLight.position.set(3, 5, 4);
-        scene.add(keyLight);
-
-        const fillLight = new THREE.DirectionalLight(0xe0e7ff, 0.75);
-        fillLight.position.set(-4, -2, -3);
-        scene.add(fillLight);
-
-        const camera = new THREE.PerspectiveCamera(36, 1, 0.01, 1000);
-        const controls = new OrbitControls(camera, canvas);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.08;
-        controls.enablePan = false;
-        controls.autoRotate = true;
-        controls.autoRotateSpeed = 1.35;
-
-        const pane = {
-            stageEl,
+        const renderer = new THREE.WebGLRenderer({
             canvas,
-            ctx,
-            statusEl,
-            statusTextEl,
-            scene,
-            camera,
-            controls,
-            src: stageEl.dataset.src,
-            kind: stageEl.dataset.kind || "mesh",
-            azimuthDeg: Number(stageEl.dataset.azimuth ?? 90),
-            groupId: stageEl.dataset.group || "",
-            visible: false,
-            loading: false,
-            loaded: false,
-            needsRender: true,
-            initialCamPos: new THREE.Vector3(0, 0, 3),
+            antialias: true,
+            alpha: true,
+            preserveDrawingBuffer: true,
+            powerPreference: "high-performance",
+        });
+        renderer.autoClear = false;
+        renderer.setPixelRatio(dpr);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+
+        const group = {
+            groupId,
+            gridEl,
+            canvas,
+            renderer,
+            width: 0,
+            height: 0,
+            needsFullClear: true,
+            rafId: null,
+            panes: [],
         };
 
-        controls.addEventListener("change", () => {
-            pane.needsRender = true;
-            scheduleFrame();
-        });
+        for (const stageEl of stageEls) {
+            const statusEl = stageEl.querySelector(".viewer-status");
+            const statusTextEl = stageEl.querySelector(".viewer-status-text");
 
-        controls.addEventListener("start", () => {
-            pane.needsRender = true;
-            scheduleFrame();
-        });
+            const scene = new THREE.Scene();
 
-        return pane;
-    });
+            const hemi = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.35);
+            scene.add(hemi);
 
-    function mergeSceneMeshes(root, isVoxel) {
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
+            keyLight.position.set(3, 5, 4);
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0xe0e7ff, 0.75);
+            fillLight.position.set(-4, -2, -3);
+            scene.add(fillLight);
+
+            const camera = new THREE.PerspectiveCamera(36, 1, 0.01, 1000);
+            const controls = new OrbitControls(camera, stageEl);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.09;
+            controls.enablePan = false;
+            controls.autoRotate = false;
+            controls.autoRotateSpeed = 1.25;
+
+            const pane = {
+                group,
+                stageEl,
+                statusEl,
+                statusTextEl,
+                scene,
+                camera,
+                controls,
+                src: stageEl.dataset.src,
+                kind: stageEl.dataset.kind || "mesh",
+                azimuthDeg: Number(stageEl.dataset.azimuth ?? 90),
+                visible: false,
+                loading: false,
+                loaded: false,
+                needsRender: true,
+                initialCamPos: new THREE.Vector3(0, 0, 3),
+            };
+
+            controls.addEventListener("change", () => {
+                pane.needsRender = true;
+                scheduleGroup(group);
+            });
+
+            controls.addEventListener("start", () => {
+                pane.needsRender = true;
+                scheduleGroup(group);
+            });
+
+            group.panes.push(pane);
+            allPanes.push(pane);
+        }
+
+        groups.set(groupId, group);
+    }
+
+    function mergeSceneFast(root, isVoxel) {
         root.updateMatrixWorld(true);
 
-        const meshGeoms = [];
-        const pointObjects = [];
+        const meshes = [];
+        const pointClouds = [];
+        let totalVerts = 0;
+        let totalIndices = 0;
         let hasAnyColor = false;
 
         root.traverse((obj) => {
-            if (obj.isMesh && obj.geometry) {
-                const cloned = obj.geometry.clone();
-                cloned.applyMatrix4(obj.matrixWorld);
-
-                // Keep only common attributes so mergeGeometries never mismatches
-                for (const attrName of Object.keys(cloned.attributes)) {
-                    if (attrName !== "position" && attrName !== "color" && attrName !== "normal") {
-                        cloned.deleteAttribute(attrName);
-                    }
-                }
-                if (cloned.attributes.color) {
-                    hasAnyColor = true;
-                }
-                meshGeoms.push(cloned);
-            } else if (obj.isPoints && obj.geometry) {
-                const cloned = obj.geometry.clone();
-                cloned.applyMatrix4(obj.matrixWorld);
-                pointObjects.push(cloned);
+            if (obj.isMesh && obj.geometry && obj.geometry.attributes.position) {
+                const g = obj.geometry;
+                const posCount = g.attributes.position.count;
+                const idxCount = g.index ? g.index.count : posCount;
+                totalVerts += posCount;
+                totalIndices += idxCount;
+                if (g.attributes.color) hasAnyColor = true;
+                meshes.push(obj);
+            } else if (obj.isPoints && obj.geometry && obj.geometry.attributes.position) {
+                pointClouds.push(obj);
             }
         });
 
         const resultGroup = new THREE.Group();
 
-        if (meshGeoms.length > 0) {
-            const allIndexed = meshGeoms.every((g) => g.index !== null);
-            const allHaveNormals = meshGeoms.every((g) => Boolean(g.attributes.normal));
+        if (meshes.length > 0 && totalVerts > 0) {
+            const positions = new Float32Array(totalVerts * 3);
+            const colors = hasAnyColor ? new Float32Array(totalVerts * 3) : null;
+            const indices = new Uint32Array(totalIndices);
 
-            const normalized = meshGeoms.map((g) => {
-                let geom = g;
-                if (!allIndexed && geom.index !== null) {
-                    geom = geom.toNonIndexed();
+            let vOffset = 0;
+            let iOffset = 0;
+
+            for (let m = 0; m < meshes.length; m++) {
+                const mesh = meshes[m];
+                const geom = mesh.geometry;
+                const posAttr = geom.attributes.position;
+                const colAttr = geom.attributes.color || null;
+                const idxAttr = geom.index;
+                const e = mesh.matrixWorld.elements;
+                const count = posAttr.count;
+
+                // Transform positions directly without cloning geometry arrays
+                if (!posAttr.isInterleavedBufferAttribute && posAttr.array instanceof Float32Array && posAttr.itemSize === 3) {
+                    const src = posAttr.array;
+                    for (let i = 0; i < count; i++) {
+                        const s = i * 3;
+                        const x = src[s];
+                        const y = src[s + 1];
+                        const z = src[s + 2];
+                        const d = (vOffset + i) * 3;
+                        positions[d] = e[0] * x + e[4] * y + e[8] * z + e[12];
+                        positions[d + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+                        positions[d + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+                    }
+                } else {
+                    for (let i = 0; i < count; i++) {
+                        const x = posAttr.getX(i);
+                        const y = posAttr.getY(i);
+                        const z = posAttr.getZ(i);
+                        const d = (vOffset + i) * 3;
+                        positions[d] = e[0] * x + e[4] * y + e[8] * z + e[12];
+                        positions[d + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+                        positions[d + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+                    }
                 }
-                if (!allHaveNormals && geom.attributes.normal) {
-                    geom.deleteAttribute("normal");
+
+                if (colors) {
+                    if (colAttr && !colAttr.isInterleavedBufferAttribute && colAttr.array instanceof Uint8Array && colAttr.normalized) {
+                        const src = colAttr.array;
+                        const stride = colAttr.itemSize;
+                        for (let i = 0; i < count; i++) {
+                            const s = i * stride;
+                            const d = (vOffset + i) * 3;
+                            colors[d] = src[s] / 255;
+                            colors[d + 1] = src[s + 1] / 255;
+                            colors[d + 2] = src[s + 2] / 255;
+                        }
+                    } else if (colAttr) {
+                        for (let i = 0; i < count; i++) {
+                            const d = (vOffset + i) * 3;
+                            colors[d] = colAttr.getX(i);
+                            colors[d + 1] = colAttr.getY(i);
+                            colors[d + 2] = colAttr.getZ(i);
+                        }
+                    } else {
+                        for (let i = 0; i < count; i++) {
+                            const d = (vOffset + i) * 3;
+                            colors[d] = 1;
+                            colors[d + 1] = 1;
+                            colors[d + 2] = 1;
+                        }
+                    }
                 }
-                return geom;
+
+                if (idxAttr) {
+                    const idxCount = idxAttr.count;
+                    const idxArr = idxAttr.array;
+                    if (!idxAttr.isInterleavedBufferAttribute && idxArr) {
+                        for (let i = 0; i < idxCount; i++) {
+                            indices[iOffset + i] = idxArr[i] + vOffset;
+                        }
+                    } else {
+                        for (let i = 0; i < idxCount; i++) {
+                            indices[iOffset + i] = idxAttr.getX(i) + vOffset;
+                        }
+                    }
+                    iOffset += idxCount;
+                } else {
+                    for (let i = 0; i < count; i++) {
+                        indices[iOffset + i] = vOffset + i;
+                    }
+                    iOffset += count;
+                }
+
+                vOffset += count;
+            }
+
+            const mergedGeom = new THREE.BufferGeometry();
+            mergedGeom.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+            if (colors) {
+                mergedGeom.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+            }
+            mergedGeom.setIndex(new THREE.BufferAttribute(indices, 1));
+
+            if (!isVoxel) {
+                mergedGeom.computeVertexNormals();
+            }
+
+            const material = new THREE.MeshStandardMaterial({
+                vertexColors: hasAnyColor,
+                color: hasAnyColor ? 0xffffff : 0x64748b,
+                roughness: isVoxel ? 0.68 : 0.58,
+                metalness: 0.04,
+                flatShading: isVoxel,
             });
-
-            const merged = mergeGeometries(normalized, false);
-            normalized.forEach((g) => g.dispose());
-
-            if (merged) {
-                if (!isVoxel && !merged.attributes.normal) {
-                    merged.computeVertexNormals();
-                }
-                const material = new THREE.MeshStandardMaterial({
-                    vertexColors: hasAnyColor,
-                    color: hasAnyColor ? 0xffffff : 0x64748b,
-                    roughness: isVoxel ? 0.68 : 0.58,
-                    metalness: 0.04,
-                    flatShading: isVoxel,
-                });
-                const singleMesh = new THREE.Mesh(merged, material);
-                resultGroup.add(singleMesh);
-            }
+            resultGroup.add(new THREE.Mesh(mergedGeom, material));
         }
 
-        if (pointObjects.length > 0) {
-            const mergedPts = mergeGeometries(pointObjects, false);
-            pointObjects.forEach((g) => g.dispose());
-            if (mergedPts) {
-                const hasColor = Boolean(mergedPts.attributes.color);
-                const ptMat = new THREE.PointsMaterial({
-                    size: 0.02,
-                    sizeAttenuation: true,
-                    vertexColors: hasColor,
-                    color: hasColor ? 0xffffff : 0x1d4ed8,
-                });
-                const points = new THREE.Points(mergedPts, ptMat);
-                resultGroup.add(points);
-            }
+        for (const pts of pointClouds) {
+            const geom = pts.geometry.clone();
+            geom.applyMatrix4(pts.matrixWorld);
+            const hasColor = Boolean(geom.attributes.color);
+            const ptMat = new THREE.PointsMaterial({
+                size: 0.02,
+                sizeAttenuation: true,
+                vertexColors: hasColor,
+                color: hasColor ? 0xffffff : 0x1d4ed8,
+            });
+            resultGroup.add(new THREE.Points(geom, ptMat));
         }
+
+        // Dispose original parsed geometries to free memory promptly
+        root.traverse((obj) => {
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) {
+                if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+                else obj.material.dispose();
+            }
+        });
 
         return resultGroup;
     }
@@ -180,7 +277,7 @@ function initThreeViewers(stageEls) {
             pane.src,
             (gltf) => {
                 const isVoxel = pane.kind === "voxel";
-                const model = mergeSceneMeshes(gltf.scene, isVoxel);
+                const model = mergeSceneFast(gltf.scene, isVoxel);
 
                 const box = new THREE.Box3().setFromObject(model);
                 const center = box.getCenter(new THREE.Vector3());
@@ -189,7 +286,6 @@ function initThreeViewers(stageEls) {
 
                 model.position.sub(center);
 
-                // Normalize point size relative to bounding size
                 model.traverse((child) => {
                     if (child.isPoints && child.material) {
                         child.material.size = maxDim * 0.015;
@@ -224,7 +320,7 @@ function initThreeViewers(stageEls) {
                 if (pane.statusEl) {
                     pane.statusEl.classList.add("hidden");
                 }
-                scheduleFrame();
+                scheduleGroup(pane.group);
             },
             (xhr) => {
                 if (!pane.statusTextEl) return;
@@ -248,69 +344,84 @@ function initThreeViewers(stageEls) {
         );
     }
 
-    function renderPane(pane) {
-        const w = pane.stageEl.clientWidth;
-        const h = pane.stageEl.clientHeight;
-        if (w <= 0 || h <= 0) return;
+    function renderGroupFrame(group) {
+        group.rafId = null;
 
-        if (rendererW !== w || rendererH !== h) {
-            renderer.setSize(w, h, false);
-            rendererW = w;
-            rendererH = h;
+        const gridRect = group.gridEl.getBoundingClientRect();
+        const gw = Math.round(gridRect.width);
+        const gh = Math.round(gridRect.height);
+        if (gw <= 0 || gh <= 0) return;
+
+        if (group.width !== gw || group.height !== gh) {
+            group.renderer.setSize(gw, gh, false);
+            group.width = gw;
+            group.height = gh;
+            group.needsFullClear = true;
         }
 
-        const targetW = renderer.domElement.width;
-        const targetH = renderer.domElement.height;
-        if (pane.canvas.width !== targetW || pane.canvas.height !== targetH) {
-            pane.canvas.width = targetW;
-            pane.canvas.height = targetH;
+        if (group.needsFullClear) {
+            group.renderer.setScissorTest(false);
+            group.renderer.setClearColor(0x000000, 0);
+            group.renderer.clear(true, true, true);
+            group.panes.forEach((p) => {
+                p.needsRender = true;
+            });
+            group.needsFullClear = false;
         }
 
-        const aspect = w / h;
-        if (Math.abs(pane.camera.aspect - aspect) > 0.001) {
-            pane.camera.aspect = aspect;
-            pane.camera.updateProjectionMatrix();
-        }
-
-        renderer.render(pane.scene, pane.camera);
-        pane.ctx.clearRect(0, 0, targetW, targetH);
-        pane.ctx.drawImage(renderer.domElement, 0, 0);
-        pane.needsRender = false;
-    }
-
-    function frame() {
-        rafId = null;
         let keepAnimating = false;
 
-        for (const pane of panes) {
+        for (const pane of group.panes) {
             if (!pane.visible || !pane.loaded) continue;
 
             const updated = pane.controls.update();
             if (pane.controls.autoRotate || updated || pane.needsRender) {
-                renderPane(pane);
+                const stageRect = pane.stageEl.getBoundingClientRect();
+                const left = Math.round(stageRect.left - gridRect.left);
+                const top = Math.round(stageRect.top - gridRect.top);
+                const w = Math.round(stageRect.width);
+                const h = Math.round(stageRect.height);
+                const bottom = Math.round(gh - (top + h));
+
+                if (w > 0 && h > 0) {
+                    const aspect = w / h;
+                    if (Math.abs(pane.camera.aspect - aspect) > 0.001) {
+                        pane.camera.aspect = aspect;
+                        pane.camera.updateProjectionMatrix();
+                    }
+
+                    group.renderer.setViewport(left, bottom, w, h);
+                    group.renderer.setScissor(left, bottom, w, h);
+                    group.renderer.setScissorTest(true);
+                    group.renderer.setClearColor(0x000000, 0);
+                    group.renderer.clear(true, true, true);
+                    group.renderer.render(pane.scene, pane.camera);
+                }
+
+                pane.needsRender = false;
             }
+
             if (pane.controls.autoRotate || updated) {
                 keepAnimating = true;
             }
         }
 
         if (keepAnimating) {
-            rafId = requestAnimationFrame(frame);
+            group.rafId = requestAnimationFrame(() => renderGroupFrame(group));
         }
     }
 
-    function scheduleFrame() {
-        if (rafId === null) {
-            rafId = requestAnimationFrame(frame);
+    function scheduleGroup(group) {
+        if (group.rafId === null) {
+            group.rafId = requestAnimationFrame(() => renderGroupFrame(group));
         }
     }
 
-    // Lazy-load models near viewport and pause rendering when off-screen
     const loadObserver = new IntersectionObserver(
         (entries) => {
             for (const entry of entries) {
                 if (!entry.isIntersecting) continue;
-                const pane = panes.find((p) => p.stageEl === entry.target);
+                const pane = allPanes.find((p) => p.stageEl === entry.target);
                 if (pane) {
                     loadPane(pane);
                     loadObserver.unobserve(entry.target);
@@ -322,71 +433,65 @@ function initThreeViewers(stageEls) {
 
     const visibilityObserver = new IntersectionObserver(
         (entries) => {
-            let anyVisible = false;
             for (const entry of entries) {
-                const pane = panes.find((p) => p.stageEl === entry.target);
+                const pane = allPanes.find((p) => p.stageEl === entry.target);
                 if (!pane) continue;
                 pane.visible = entry.isIntersecting;
-                if (pane.visible) {
+                if (pane.visible && pane.loaded) {
                     pane.needsRender = true;
-                    anyVisible = true;
+                    scheduleGroup(pane.group);
                 }
-            }
-            if (anyVisible) {
-                scheduleFrame();
             }
         },
         { threshold: 0.02 }
     );
 
-    for (const pane of panes) {
+    for (const pane of allPanes) {
         loadObserver.observe(pane.stageEl);
         visibilityObserver.observe(pane.stageEl);
     }
 
-    // Resize observer to re-render crisply when layout changes
     if ("ResizeObserver" in window) {
         const ro = new ResizeObserver((entries) => {
             for (const entry of entries) {
-                const pane = panes.find((p) => p.stageEl === entry.target);
-                if (pane && pane.loaded) {
-                    pane.needsRender = true;
+                const group = groups.get(entry.target.dataset.viewerGrid);
+                if (group) {
+                    group.needsFullClear = true;
+                    scheduleGroup(group);
                 }
             }
-            scheduleFrame();
         });
-        panes.forEach((p) => ro.observe(p.stageEl));
+        groups.forEach((group) => ro.observe(group.gridEl));
     }
 
-    // Wire up per-vessel Pause/Rotate and Reset buttons
     document.querySelectorAll("[data-toggle-rotate]").forEach((btn) => {
         btn.addEventListener("click", () => {
-            const groupId = btn.dataset.toggleRotate;
-            const groupPanes = panes.filter((p) => p.groupId === groupId);
-            const nextState = !groupPanes.some((p) => p.controls.autoRotate);
+            const group = groups.get(btn.dataset.toggleRotate);
+            if (!group) return;
+            const nextState = !group.panes.some((p) => p.controls.autoRotate);
 
-            groupPanes.forEach((p) => {
+            group.panes.forEach((p) => {
                 p.controls.autoRotate = nextState;
                 p.needsRender = true;
             });
             btn.textContent = nextState ? "Pause rotation" : "Auto-rotate";
             btn.setAttribute("aria-pressed", String(nextState));
-            scheduleFrame();
+            scheduleGroup(group);
         });
     });
 
     document.querySelectorAll("[data-reset-view]").forEach((btn) => {
         btn.addEventListener("click", () => {
-            const groupId = btn.dataset.resetView;
-            panes
-                .filter((p) => p.groupId === groupId && p.loaded)
-                .forEach((p) => {
-                    p.camera.position.copy(p.initialCamPos);
-                    p.controls.target.set(0, 0, 0);
-                    p.controls.update();
-                    p.needsRender = true;
-                });
-            scheduleFrame();
+            const group = groups.get(btn.dataset.resetView);
+            if (!group) return;
+            group.panes.forEach((p) => {
+                if (!p.loaded) return;
+                p.camera.position.copy(p.initialCamPos);
+                p.controls.target.set(0, 0, 0);
+                p.controls.update();
+                p.needsRender = true;
+            });
+            scheduleGroup(group);
         });
     });
 }

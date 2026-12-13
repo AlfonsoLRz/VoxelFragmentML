@@ -395,8 +395,8 @@
                             </div>
                             <div class="viewer-controls">
                                 <span class="viewer-hint">Drag to orbit &middot; Scroll to zoom</span>
-                                <button type="button" class="viewer-btn" data-toggle-rotate="ba87" aria-pressed="true">
-                                    Pause rotation
+                                <button type="button" class="viewer-btn" data-toggle-rotate="ba87" aria-pressed="false">
+                                    Auto-rotate
                                 </button>
                                 <button type="button" class="viewer-btn" data-reset-view="ba87">
                                     Reset view
@@ -404,7 +404,8 @@
                             </div>
                         </div>
 
-                        <div class="viewer-grid">
+                        <div class="viewer-grid" data-viewer-grid="ba87">
+                            <canvas class="vessel-webgl-canvas" aria-hidden="true"></canvas>
                             <div class="viewer-card">
                                 <div class="viewer-card-top">
                                     <span class="viewer-card-title">Voxel Grid</span>
@@ -412,12 +413,13 @@
                                 </div>
                                 <div
                                     class="viewer-stage"
+                                    role="img"
+                                    aria-label="BA_87bis_1 voxelized fragments"
                                     data-group="ba87"
                                     data-kind="voxel"
                                     data-azimuth="-90"
                                     data-src="data/vessel/BA_87bis_1_6f_128r_17it.vox.glb"
                                 >
-                                    <canvas class="viewer-canvas" aria-label="BA_87bis_1 voxelized fragments"></canvas>
                                     <div class="viewer-status">
                                         <span class="viewer-spinner" aria-hidden="true"></span>
                                         <span class="viewer-status-text">Waiting to load...</span>
@@ -432,12 +434,13 @@
                                 </div>
                                 <div
                                     class="viewer-stage"
+                                    role="img"
+                                    aria-label="BA_87bis_1 triangle mesh fragments"
                                     data-group="ba87"
                                     data-kind="mesh"
                                     data-azimuth="90"
                                     data-src="data/vessel/BA_87bis_1_6f_128r_17it_mesh.glb"
                                 >
-                                    <canvas class="viewer-canvas" aria-label="BA_87bis_1 triangle mesh fragments"></canvas>
                                     <div class="viewer-status">
                                         <span class="viewer-spinner" aria-hidden="true"></span>
                                         <span class="viewer-status-text">Waiting to load...</span>
@@ -452,12 +455,13 @@
                                 </div>
                                 <div
                                     class="viewer-stage"
+                                    role="img"
+                                    aria-label="BA_87bis_1 point cloud fragments"
                                     data-group="ba87"
                                     data-kind="pc"
                                     data-azimuth="90"
                                     data-src="data/vessel/BA_87bis_1_6f_128r_17it_pc.glb"
                                 >
-                                    <canvas class="viewer-canvas" aria-label="BA_87bis_1 point cloud fragments"></canvas>
                                     <div class="viewer-status">
                                         <span class="viewer-spinner" aria-hidden="true"></span>
                                         <span class="viewer-status-text">Waiting to load...</span>
@@ -479,8 +483,8 @@
                             </div>
                             <div class="viewer-controls">
                                 <span class="viewer-hint">Drag to orbit &middot; Scroll to zoom</span>
-                                <button type="button" class="viewer-btn" data-toggle-rotate="cc04" aria-pressed="true">
-                                    Pause rotation
+                                <button type="button" class="viewer-btn" data-toggle-rotate="cc04" aria-pressed="false">
+                                    Auto-rotate
                                 </button>
                                 <button type="button" class="viewer-btn" data-reset-view="cc04">
                                     Reset view
@@ -488,7 +492,8 @@
                             </div>
                         </div>
 
-                        <div class="viewer-grid">
+                        <div class="viewer-grid" data-viewer-grid="cc04">
+                            <canvas class="vessel-webgl-canvas" aria-hidden="true"></canvas>
                             <div class="viewer-card">
                                 <div class="viewer-card-top">
                                     <span class="viewer-card-title">Voxel Grid</span>
@@ -496,12 +501,13 @@
                                 </div>
                                 <div
                                     class="viewer-stage"
+                                    role="img"
+                                    aria-label="CC_04_4 voxelized fragments"
                                     data-group="cc04"
                                     data-kind="voxel"
                                     data-azimuth="-90"
                                     data-src="data/vessel/CC_04_4_5f_128r_9it.vox.glb"
                                 >
-                                    <canvas class="viewer-canvas" aria-label="CC_04_4 voxelized fragments"></canvas>
                                     <div class="viewer-status">
                                         <span class="viewer-spinner" aria-hidden="true"></span>
                                         <span class="viewer-status-text">Waiting to load...</span>
@@ -516,12 +522,13 @@
                                 </div>
                                 <div
                                     class="viewer-stage"
+                                    role="img"
+                                    aria-label="CC_04_4 triangle mesh fragments"
                                     data-group="cc04"
                                     data-kind="mesh"
                                     data-azimuth="90"
                                     data-src="data/vessel/CC_04_4_5f_128r_9it.glb"
                                 >
-                                    <canvas class="viewer-canvas" aria-label="CC_04_4 triangle mesh fragments"></canvas>
                                     <div class="viewer-status">
                                         <span class="viewer-spinner" aria-hidden="true"></span>
                                         <span class="viewer-status-text">Waiting to load...</span>
@@ -536,12 +543,13 @@
                                 </div>
                                 <div
                                     class="viewer-stage"
+                                    role="img"
+                                    aria-label="CC_04_4 point cloud fragments"
                                     data-group="cc04"
                                     data-kind="pc"
                                     data-azimuth="90"
                                     data-src="data/vessel/CC_04_4_5f_128r_9it_pc.glb"
                                 >
-                                    <canvas class="viewer-canvas" aria-label="CC_04_4 point cloud fragments"></canvas>
                                     <div class="viewer-status">
                                         <span class="viewer-spinner" aria-hidden="true"></span>
                                         <span class="viewer-status-text">Waiting to load...</span>
