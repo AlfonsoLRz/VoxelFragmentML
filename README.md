@@ -8,7 +8,7 @@
 ![assimp](https://img.shields.io/badge/assimp-5.2.4-orange.svg) 
 ![license](https://img.shields.io/badge/license-MIT-blue.svg)
 
-<a href="https://alfonsolrz.github.io/VoxelFragmentML/" target="_blank">[Project Page]</a>
+<a href="https://alfonsolrz.github.io/VoxelFragmentML/" target="_blank">[Project page]</a>
 <a href="https://doi.org/10.1016/j.cag.2024.104104" target="_blank">[Paper]</a>
 <a href="https://zenodo.org/records/13899699" target="_blank">[Voxel data (Zenodo, 3GB)]</a>
 <a href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/" target="_blank">[Complete dataset (450 GB)]</a>
@@ -28,6 +28,7 @@ The released dataset is built from **1,052 Iberian vessels**, fragmented into **
 - **1,040,428** triangle meshes (marching cubes) and point clouds (1,024 points each).
 - **187,257** voxelizations up to `128³` resolution (including 1,052 original intact meshes).
 - **Vessel classification (`class.csv`)**: eleven Iberian ceramic profile categories encoded in the root filenames (see the [project page](https://alfonsolrz.github.io/VoxelFragmentML/#classification) for visual examples and interactive 3D previews).
+- **Convexness evaluation**: fragment convexity is evaluated using our Python line-of-sight implementation in [convexness_metric](https://github.com/AlfonsoLRz/convexness_metric) (Asafi et al., 2013).
 
 ## Dependencies
 
