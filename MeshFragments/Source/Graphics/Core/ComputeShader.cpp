@@ -103,6 +103,7 @@ void ComputeShader::deleteBuffer(const GLuint bufferID)
 {
 	glDeleteBuffers(1, &bufferID);
 	_memoryFootprint.removeBuffer(bufferID);
+	_readBufferCache.erase(bufferID);
 }
 
 void ComputeShader::deleteBuffers(const std::vector<GLuint>& bufferID)
@@ -111,6 +112,7 @@ void ComputeShader::deleteBuffers(const std::vector<GLuint>& bufferID)
 	for (unsigned i = 0; i < bufferID.size(); ++i)
 	{
 		_memoryFootprint.removeBuffer(bufferID[i]);
+		_readBufferCache.erase(bufferID[i]);
 	}
 }
 

@@ -18,7 +18,7 @@ if __name__ == '__main__':
             width = int.from_bytes(f.read(4), byteorder='little')
             height = int.from_bytes(f.read(4), byteorder='little')
             depth = int.from_bytes(f.read(4), byteorder='little')
-            grid = np.zeros(width * height * depth, dtype=np.uint8)
+            grid = np.zeros(width * height * depth, dtype=np.uint16)
 
             # read until end of file
             offset = 0
@@ -36,7 +36,7 @@ if __name__ == '__main__':
             max_dim = max(width, height, depth)             # pad to make it a square
             pad_width = [(0, max_dim - width), (0, max_dim - height), (0, max_dim - depth)]
             grid = np.pad(grid, pad_width, mode='constant', constant_values=0)
-            grid.tofile(grid_path.replace('.' + grid_extension, '.npy'))  # save as numpy array
+            np.save(grid_path.replace('.' + grid_extension, '.npy'), grid)  # save as numpy array
 
             # for matplotlib visualization
             grid = np.swapaxes(grid, 1, 2)  # swap y and z

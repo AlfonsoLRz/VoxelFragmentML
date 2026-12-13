@@ -6,7 +6,7 @@
 
 /**
 *	@file ComputeShader.h
-*	@authors Alfonso López Ruiz (alr00048@red.ujaen.es)
+*	@authors Alfonso LÃ³pez Ruiz (alr00048@red.ujaen.es)
 *	@date 07/13/2019
 */
 
@@ -40,6 +40,7 @@ public:
 	};
 
 	static MemoryFootprint _memoryFootprint;						//!< Memory footprint of all the compute shaders
+	inline static std::unordered_map<GLuint, std::vector<uint8_t>> _readBufferCache;	//!< Host staging cache for readData()
 
 public:	
 	/**
@@ -193,21 +194,35 @@ public:
 template<typename T>
 inline T* ComputeShader::readData(GLuint bufferID, const T& dataType)
 {
-	glBindBuffer(GL_SHADER_STORAGE_BUFFER, bufferID);																	
-	T* data = (T*)glMapBuffer(GL_SHADER_STORAGE_BUFFER, GL_READ_ONLY);
-	glUnmapBuffer(GL_SHADER_STORAGE_BUFFER);
+	glBindBuffer(GL_SHADER_STORAGE_BUFFER, bufferID);
+	GLint64 bufferSize = 0;
+	glGetBufferParameteri64v(GL_SHADER_STORAGE_BUFFER, GL_BUFFER_SIZE, &bufferSize);
+	if (bufferSize <= 0)
+	{
+		return nullptr;
+	}
 
-	return data;
+	std::vector<uint8_t>& staging = _readBufferCache[bufferID];
+	staging.resize(static_cast<size_t>(bufferSize));
+	glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, bufferSize, staging.data());
+
+	return reinterpret_cast<T*>(staging.data());
 }
 
 template<typename T>
 inline T* ComputeShader::readData(GLuint bufferID, const T& dataType, size_t offset, size_t length)
 {
-	glBindBuffer(GL_SHADER_STORAGE_BUFFER, bufferID);
-	T* data = (T*)glMapBufferRange(GL_SHADER_STORAGE_BUFFER, offset, length, GL_MAP_READ_BIT);
-	glUnmapBuffer(GL_SHADER_STORAGE_BUFFER);
+	if (length == 0)
+	{
+		return nullptr;
+	}
 
-	return data;
+	glBindBuffer(GL_SHADER_STORAGE_BUFFER, bufferID);
+	std::vector<uint8_t>& staging = _readBufferCache[bufferID];
+	staging.resize(length);
+	glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, static_cast<GLintptr>(offset), static_cast<GLsizeiptr>(length), staging.data());
+
+	return reinterpret_cast<T*>(staging.data());
 }
 
 template<typename T>
@@ -285,6 +300,6 @@ template<typename T>
 inline void ComputeShader::updateReadBufferSubset(const GLuint id, const T* data, const unsigned offset, const unsigned arraySize)
 {
 	glBindBuffer(GL_SHADER_STORAGE_BUFFER, id);
-	glBufferSubData(GL_SHADER_STORAGE_BUFFER, offset, sizeof(T) * arraySize, data);
+	glBufferSubData(GL_SHADER_STORAGE_BUFFER, static_cast<GLintptr>(offset) * sizeof(T), static_cast<GLsizeiptr>(sizeof(T) * arraySize), data);
 }
 

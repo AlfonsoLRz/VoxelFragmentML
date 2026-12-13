@@ -36,7 +36,12 @@ int main(int argc, char** argv)
 		decompressor.decodePointCloud(buffer, cloud);
 
 		// Fill until reaching the next power of 2, in case the compression removed similar points
-		int size = cloud->size();
+		int size = static_cast<int>(cloud->size());
+		if (size == 0)
+		{
+			std::cerr << "Warning: decoded 0 points from " << file << std::endl;
+			continue;
+		}
 		int next = 1;
 		while (next < size) next *= 2;
 		

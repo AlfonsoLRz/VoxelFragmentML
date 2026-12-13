@@ -35,7 +35,6 @@ namespace fracturer {
 
 		_disjointCounterSSBO = std::numeric_limits<GLuint>::max();
 		_disjointSetSSBO = std::numeric_limits<GLuint>::max();
-		_disjointSetZero = nullptr;
 
 		_numCells = 0;
 		_neighborSSBO = std::numeric_limits<GLuint>::max();
@@ -46,10 +45,10 @@ namespace fracturer {
 
 	void FloodFracturer::init(FractureParameters* fractParameters)
 	{
+		const size_t disjointSetSize = size_t(1) << Seeder::VOXEL_ID_POSITION;
 		_disjointCounterSSBO = ComputeShader::setWriteBuffer(GLuint(), 1, GL_DYNAMIC_DRAW);
-		_disjointSetSSBO = ComputeShader::setWriteBuffer(GLuint(), std::pow(2, Seeder::VOXEL_ID_POSITION), GL_DYNAMIC_DRAW);
-		_disjointSetZero = (uint16_t*)malloc(std::pow(2, Seeder::VOXEL_ID_POSITION) * sizeof(GLuint));
-		std::iota(_disjointSetZero, _disjointSetZero + glm::uint(std::pow(2, Seeder::VOXEL_ID_POSITION)), std::numeric_limits<GLuint>::max());
+		_disjointSetSSBO = ComputeShader::setWriteBuffer(GLuint(), static_cast<GLuint>(disjointSetSize), GL_DYNAMIC_DRAW);
+		_disjointSetZero.assign(disjointSetSize, std::numeric_limits<GLuint>::max());
 
 		_numCells = fractParameters->_voxelizationSize.x * fractParameters->_voxelizationSize.y * fractParameters->_voxelizationSize.z;
 		_stack1SSBO = ComputeShader::setWriteBuffer(GLuint(), _numCells, GL_DYNAMIC_DRAW);
@@ -67,7 +66,7 @@ namespace fracturer {
 			ComputeShader::deleteBuffer(_disjointCounterSSBO);
 			ComputeShader::deleteBuffer(_disjointSetSSBO);
 			_disjointSetSSBO = std::numeric_limits<GLuint>::max();
-			free(_disjointSetZero);
+			_disjointSetZero.clear();
 		}
 
 		if (_stack1SSBO != std::numeric_limits<GLuint>::max())
@@ -158,7 +157,7 @@ namespace fracturer {
 			}
 
 			// Now we have to remove isolated regions
-			ComputeShader::updateReadBufferSubset(_disjointSetSSBO, _disjointSetZero, 0, std::pow(2, Seeder::VOXEL_ID_POSITION));
+			ComputeShader::updateReadBufferSubset(_disjointSetSSBO, _disjointSetZero.data(), 0, static_cast<unsigned>(_disjointSetZero.size()));
 			ComputeShader::updateReadBufferSubset(_disjointCounterSSBO, &nullCount, 0, 1);
 			ComputeShader::updateReadBufferSubset(_stackSizeSSBO, &nullCount, 0, 1);
 

@@ -82,11 +82,12 @@ namespace fracturer {
 		if (_numSeeds != seeds.size())
 		{
 			this->destroy();
-			_seedSSBO = ComputeShader::setWriteBuffer(GLuint(), seeds.size(), GL_DYNAMIC_DRAW);
+			_seedSSBO = ComputeShader::setReadBuffer(seeds, GL_DYNAMIC_DRAW);
+			_numSeeds = static_cast<GLuint>(seeds.size());
 		}
 		else
 		{
-			ComputeShader::updateReadBuffer(_seedSSBO, seeds.data(), seeds.size(), GL_DYNAMIC_DRAW);
+			ComputeShader::updateReadBuffer(_seedSSBO, seeds.data(), static_cast<unsigned>(seeds.size()), GL_DYNAMIC_DRAW);
 		}
 
 		shader->bindBuffers(std::vector<GLuint>{ _seedSSBO, grid.ssbo() });
@@ -209,7 +210,7 @@ namespace fracturer {
 		RegularGrid::CellGrid* resultPointer = ComputeShader::readData(newGridSSBO, RegularGrid::CellGrid());
 		grid.swap(resultPointer, numCells);
 
-		ComputeShader::deleteBuffers(std::vector<GLuint>{ stack1SSBO, stack2SSBO, newGridSSBO, neighborSSBO, stackSize });
+		ComputeShader::deleteBuffers(std::vector<GLuint>{ stack1SSBO, stack2SSBO, newGridSSBO, neighborSSBO, stackSizeSSBO });
 	}
 
 	void NaiveFracturer::build(RegularGrid& grid, const std::vector<glm::uvec4>& seeds, FractureParameters* fractParameters)
@@ -238,7 +239,7 @@ namespace fracturer {
 	void NaiveFracturer::init(FractureParameters* fractParameters)
 	{
 		this->destroy();
-		_seedSSBO = ComputeShader::setWriteBuffer(GLuint(), fractParameters->_numSeeds + fractParameters->_numExtraSeeds, GL_DYNAMIC_DRAW);
+		_seedSSBO = ComputeShader::setWriteBuffer(glm::uvec4(), fractParameters->_numSeeds + fractParameters->_numExtraSeeds, GL_DYNAMIC_DRAW);
 		_numSeeds = fractParameters->_numSeeds + fractParameters->_numExtraSeeds;
 	}
 

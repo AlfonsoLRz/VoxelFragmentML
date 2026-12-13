@@ -24,7 +24,7 @@ namespace fracturer {
 
 		GLuint		_disjointCounterSSBO;
 		GLuint		_disjointSetSSBO;
-		uint16_t*	_disjointSetZero;
+		std::vector<GLuint>	_disjointSetZero;
 
 	protected:
 		ComputeShader*	_fractureShader, *_disjointSetShader, *_disjointSetStackShader, *_unmaskShader;
