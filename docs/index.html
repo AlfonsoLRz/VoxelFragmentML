@@ -4,338 +4,925 @@
         <meta charset="utf-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="description" content="Fragment dataset" />
-        <meta name="author" content="anonymous" />
-
-        <title>Fragment dataset</title>
-        <!-- Bootstrap core CSS -->
-        <!--link href="bootstrap.min.css" rel="stylesheet"-->
-        <link
-            rel="stylesheet"
-            href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
-            integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm"
-            crossorigin="anonymous"
+        <meta
+            name="description"
+            content="Generating implicit object fragment datasets for machine learning (Computers & Graphics, 2024). GPU-based voxel fragmentation in OpenGL compute shaders and Iberian vessel fragment dataset."
+        />
+        <meta
+            name="author"
+            content="Alfonso López-Ruiz, Antonio J. Rueda-Ruiz, Rafael J. Segura-Sánchez, Carlos J. Ogayar-Anguita, Pablo Navarro, José M. Fuertes"
         />
 
-        <!--    <link rel="icon" href="img/favicon.gif" type="image/gif">-->
-        <style type="text/css">
-            .container {
-                zoom: 1;
-                margin-left: auto;
-                margin-right: auto;
-                vertical-align: middle;
-                width: 100%;
-                max-width: 1000px;
-            }
-            .container_img {
-                zoom: 1;
-                margin-left: auto;
-                margin-right: auto;
-                vertical-align: middle;
-                width: 100%;
-                max-width: 1200px;
-            }
-        </style>
+        <title>VoxelFragmentML: Generating Implicit Object Fragment Datasets</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="style.css" />
     </head>
 
     <body>
-        <div class="jumbotron jumbotron-fluid">
-            <div class="container" align="center">
-                <h2>
-                    Generating implicit object fragment datasets for machine learning
-                </h2>
-                <h4><i>Computers & Graphics</i></h4>
-                <p>
-                    <a target="_blank" href="https://alfonsolrz.github.io">Alfonso López-Ruiz</a><sup>1,*</sup>
-                        <a target="_blank" href="https://orcid.org/0000-0003-1423-9496">
-                            <img alt="ORCID logo" src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" width="16" height="16" />
-                        </a>
-                        ,&nbsp;
-                    <a target="_blank" href="https://www4.ujaen.es/~ajrueda/">Antonio J. Rueda-Ruiz</a><sup>1,*</sup>
-                        <a target="_blank" href="https://orcid.org/0000-0001-7692-454X">
-                            <img alt="ORCID logo" src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" width="16" height="16" />
-                        </a>
-                        ,&nbsp;
-                    Rafael J. Segura-Sánchez<sup>1,*</sup>
-                        <a target="_blank" href="https://orcid.org/0000-0002-3075-6963">
-                            <img alt="ORCID logo" src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" width="16" height="16" />
-                        </a>
-                        ,&nbsp;
-                    </br>
-                    Carlos J. Ogayar-Anguita<sup>1,*</sup>
-                        <a target="_blank" href="https://orcid.org/0000-0003-0958-990X">
-                            <img alt="ORCID logo" src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" width="16" height="16" />
-                        </a>
-                        ,&nbsp;
-                    Pablo Navarro<sup>1,*</sup>
-                        <a target="_blank"href="https://orcid.org/0000-0003-2180-449X">
-                            <img alt="ORCID logo" src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" width="16" height="16" />
-                        </a>
-                        ,&nbsp;
-                    José M. Fuertes<sup>1,*</sup>
-                        <a target="_blank"href="https://orcid.org/0000-0001-6624-4102">
-                            <img alt="ORCID logo" src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png" width="16" height="16" />
-                        </a>
-                    <br/><br/>
-                    <sup>1</sup>Computer Science Department, University of Jaén&nbsp;&nbsp;<br>
-                    <sup>2</sup>Instituto Patagónico de Ciencias Sociales y Humanas. Centro Nacional Patagónico, CONICET, Puerto Madryn, Argentina&nbsp;&nbsp;
-                </p>
-                    <sup>*</sup> Equal contribution
-                </p>
-                <h5>
-                    <a target="_blank" href="https://doi.org/10.1016/j.cag.2024.104104">[Paper]</a>&nbsp;
-                    <a target="_blank" href="https://github.com/AlfonsoLRz/VoxelFragmentML">[Code]</a>&nbsp;
-                    <a target="_blank" href="https://zenodo.org/records/13899699">[Voxel data (3GB)]</a>&nbsp;
-                    <a target="_blank" href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/">[Complete dataset (450GB)]</a>&nbsp;
-                </h5>
-            </div>
-        </div>
-
-        <div class="section">
-            <div class="container_img">
-                <p align="center">
-                    <img
-                        border="0"
-                        src="data/overview.png"
-                        style="width: 90%"
-                    />
-                </p>
-            </div>
-            <div class="container">
-                <div align="center"><h2>Dataset</h2></div>
-                <hr/>
-                <p>
-                    Our fragment dataset was generated with <b>1,052 Iberian vessels</b>, by fragmenting
-                    every mesh between 2 and 10 times. The number of iterations for every number of fragments
-                    was linearly interpolated in [25, 15], hence generating 25 fragments while breaking models into 2 pieces. 
-                    The fragmentation was stopped for every mesh once 1k fragments were obtained. 
-                    A total of <b>1,040,428</b> point clouds and triangle meshes have been released together with <b>187,257</b> voxelizations.
-                    From these, 1,052 are dedicated to storing the original mesh. Triangle meshes are saved in their 
-                    original format, as obtained from marching cubes, point clouds were sampled with 1024 points, and voxelizations 
-                    have a resolution of up to 128<sup>3</sup>.
-                </p>
-            </div>
-            <div class="container_img">
-                <p align="center">
-                    <img
-                        src="data/dataset.png"
-                        style="width: 80%"
-                    />
-                </p>
-            </div>
-            <div class="container_img">
-                <div class="row align-items-center ml-2 mr-2">
-                    <div class="col-4 col-md-2 padding-0 canvas-row">
-                        <h4></h4>
-                        <model-viewer
-                            alt="Object"
-                            src="data/vessel/BA_87bis_1_6f_128r_17it.vox.glb"
-                            style="
-                                width: 100%;
-                                height: 220px;
-                                background-color: #ffffff;
-                            "
-                            exposure=".8"
-                            camera-orbit="-90deg 90deg 105%"
-                            auto-rotate
-                            camera-controls
-                        >
-                        </model-viewer>
-                    </div>
-                    <div class="col-4 col-md-2 padding-0 canvas-row">
-                        <h4></h4>
-                        <model-viewer
-                            alt="Object"
-                            src="data/vessel/BA_87bis_1_6f_128r_17it_mesh.glb"
-                            style="
-                                width: 100%;
-                                height: 220px;
-                                background-color: #ffffff;
-                            "
-                            exposure=".8"
-                            camera-orbit="90deg 90deg 105%"
-                            auto-rotate
-                            camera-controls
-                        >
-                        </model-viewer>
-                    </div>
-                    <div class="col-4 col-md-2 padding-0 canvas-row">
-                        <h4> </h4>
-                        <model-viewer
-                            alt="Object"
-                            src="data/vessel/BA_87bis_1_6f_128r_17it_pc.glb"
-                            style="
-                                width: 100%;
-                                height: 220px;
-                                background-color: #ffffff;
-                            "
-                            exposure=".8"
-                            camera-orbit="90deg 90deg 105%"
-                            auto-rotate
-                            camera-controls
-                        >
-                        </model-viewer>
-                    </div>
-                    <!---------- ----------->
-                    <div class="col-4 col-md-2 padding-0 canvas-row">
-                        <h4></h4>
-                        <model-viewer
-                            alt="Object"
-                            src="data/vessel/CC_04_4_5f_128r_9it.vox.glb"
-                            style="
-                                width: 100%;
-                                height: 220px;
-                                background-color: #ffffff;
-                            "
-                            exposure=".8"
-                            camera-orbit="-90deg 90deg 105%"
-                            auto-rotate
-                            camera-controls
-                        >
-                        </model-viewer>
-                    </div>
-                    <div class="col-4 col-md-2 padding-0 canvas-row">
-                        <h4></h4>
-                        <model-viewer
-                            alt="Object"
-                            src="data/vessel/CC_04_4_5f_128r_9it.glb"
-                            style="
-                                width: 100%;
-                                height: 220px;
-                                background-color: #ffffff;
-                            "
-                            exposure=".8"
-                            camera-orbit="90deg 90deg 105%"
-                            auto-rotate
-                            camera-controls
-                        >
-                        </model-viewer>
-                    </div>
-                    <div class="col-4 col-md-2 padding-0 canvas-row">
-                        <h4> </h4>
-                        <model-viewer
-                            alt="Object"
-                            src="data/vessel/CC_04_4_5f_128r_9it_pc.glb"
-                            style="
-                                width: 100%;
-                                height: 220px;
-                                background-color: #ffffff;
-                            "
-                            exposure=".8"
-                            camera-orbit="90deg 90deg 105%"
-                            auto-rotate
-                            camera-controls
-                        >
-                        </model-viewer>
-                    </div>
+        <nav class="site-nav" aria-label="Primary navigation">
+            <div class="nav-inner">
+                <a class="nav-brand" href="#top">
+                    <span class="nav-brand-dot" aria-hidden="true"></span>
+                    <span>VoxelFragmentML</span>
+                </a>
+                <div class="nav-links">
+                    <a href="#overview">Overview</a>
+                    <a href="#dataset">Dataset</a>
+                    <a href="#preview-3d">3D Preview</a>
+                    <a href="#download">Download</a>
+                    <a href="#decompress">Decompress</a>
+                    <a href="#classification">Classification</a>
+                    <a href="#code">Code</a>
+                    <a href="#citation">Cite</a>
+                    <a
+                        class="nav-cta"
+                        href="https://github.com/AlfonsoLRz/VoxelFragmentML"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        GitHub
+                    </a>
                 </div>
             </div>
-            <br/>
+        </nav>
 
+        <header id="top" class="hero">
             <div class="container">
-                <div align="center"><h3>Accessing the dataset</h3></div>
-                <hr>
-                <p>
-                    The whole fragment data is available at <a href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/">our research institute's page</a>. 
-                    However, two lighter versions have been released since the complete dataset is too heavy (450 GB). Moreover, we 
-                    encourage the readers to primarily use the Zenodo dataset if your work is centred on implicit data/voxels. 
-                    In summary, these are the available datasets:
-                    
-                    <ul>
-                        <li>
-                            <a href="https://zenodo.org/records/13899699" target="_blank">3GB dataset</a> composed only of voxel data, published in Zenodo.
-                        </li> 
-                        <li>
-                            The <a href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/" target="_blank">whole fragment dataset</a>, split into eight files of ~50GB (totalling 450GB) 
-                            with compressed voxel data, point clouds and triangle meshes.
-                        </li>
-                        <li>
-                            A <a href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/" target="_blank">lighter version</a> of uncompressed triangle meshes and 
-                            point clouds (vessels_200_obj_ply_no_zipped.zip; 27 GB). This is mainly intended for testing the dataset since it only contains 
-                            decimated fragments of 200 models, with no individual zipping. However, note that these are provided as triangle meshes and point 
-                            clouds derived from marching cubes, and may have more geometric inaccuracies.
-                        </li>
-                    </ul>
-                </p>
-                <br/>
+                <div class="venue-badge">
+                    <span>Computers &amp; Graphics</span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span>2024</span>
+                </div>
 
-                <div align="center"><h3>Decompress binary files</h3></div>
-                <hr>
-                <p>
-                    We have provided sample scripts to decompress meshes, point clouds and voxels. Decompression for mesh and voxel has been implemented in
-                    Python, where point clouds are decompressed in C++ since it requires the Point Cloud Library (PCL).
-                </p>
-                <img
-                    border="0"
-                    src="data/decompress_binaries.png"
-                    style="width: 100%; padding-bottom: 3%;"
-                />
-                <br/>
+                <h1>Generating implicit object fragment datasets for machine learning</h1>
 
-                <div align="center"><h3>Vessel classification</h3></div>
-                <hr>
-                <p>
-                    The root name of the files in our dataset belongs to a vessel category, as detailed in a previous work of ours<!--[<a href="https://www.sciencedirect.com/science/article/pii/S1296207421000042">Navarro et al., 2022</a>,
-                    <a href="https://link.springer.com/article/10.1007/s11042-016-4076-9">Lucena et al., 2017</a>]-->. 
-                    This a yet unexplored branch since archaeological artefacts are hardly found intact; indeed, it is rather common to find small fragments. All these 
-                    factors harden their digitization, and therefore, any application operating over 3D archaeological artefacts is hard to reproduce in the real-world. 
-                    Yet, we provide a <i>class.csv</i> file for any future work that may find helpful this vessel categorization.
+                <p class="hero-subtitle">
+                    GPU-based fragmentation of voxelizations using OpenGL 4.6 compute shaders,
+                    designed to generate large-scale datasets for training fragment assembly models
+                    with a focus on Iberian archaeological vessels.
                 </p>
-                <div class="container_img">
-                    <p align="center">
-                        <img
-                            border="0"
-                            src="data/navarro_2022.jpg"
-                            style="width: 60%"
-                        />
-                    </br><br/>
-                        <em>
-                            Eleven vessel profiles, as annotated in the provided <i>class_vessel.csv</i> file
-                            <!--[<a href="https://www.sciencedirect.com/science/article/pii/S1296207421000042">Navarro et al., 2022</a>,
-                             <a href="https://link.springer.com/article/10.1007/s11042-016-4076-9">Lucena et al., 2017</a>].-->
-                        </em>
+
+                <div class="authors-list">
+                    <span class="author-item">
+                        <a
+                            class="author-link"
+                            href="https://alfonsolrz.github.io"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >Alfonso L&oacute;pez-Ruiz</a
+                        ><sup>1,*</sup>
+                        <a
+                            class="orcid-link"
+                            href="https://orcid.org/0000-0003-1423-9496"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="ORCID profile for Alfonso López-Ruiz"
+                        >
+                            <img
+                                alt="ORCID"
+                                src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png"
+                                width="15"
+                                height="15"
+                            />
+                        </a>
+                    </span>
+
+                    <span class="author-item">
+                        <a
+                            class="author-link"
+                            href="https://www4.ujaen.es/~ajrueda/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >Antonio J. Rueda-Ruiz</a
+                        ><sup>1,*</sup>
+                        <a
+                            class="orcid-link"
+                            href="https://orcid.org/0000-0001-7692-454X"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="ORCID profile for Antonio J. Rueda-Ruiz"
+                        >
+                            <img
+                                alt="ORCID"
+                                src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png"
+                                width="15"
+                                height="15"
+                            />
+                        </a>
+                    </span>
+
+                    <span class="author-item">
+                        <span>Rafael J. Segura-S&aacute;nchez</span><sup>1,*</sup>
+                        <a
+                            class="orcid-link"
+                            href="https://orcid.org/0000-0002-3075-6963"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="ORCID profile for Rafael J. Segura-Sánchez"
+                        >
+                            <img
+                                alt="ORCID"
+                                src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png"
+                                width="15"
+                                height="15"
+                            />
+                        </a>
+                    </span>
+
+                    <span class="author-item">
+                        <span>Carlos J. Ogayar-Anguita</span><sup>1,*</sup>
+                        <a
+                            class="orcid-link"
+                            href="https://orcid.org/0000-0003-0958-990X"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="ORCID profile for Carlos J. Ogayar-Anguita"
+                        >
+                            <img
+                                alt="ORCID"
+                                src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png"
+                                width="15"
+                                height="15"
+                            />
+                        </a>
+                    </span>
+
+                    <span class="author-item">
+                        <span>Pablo Navarro</span><sup>1,*</sup>
+                        <a
+                            class="orcid-link"
+                            href="https://orcid.org/0000-0003-2180-449X"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="ORCID profile for Pablo Navarro"
+                        >
+                            <img
+                                alt="ORCID"
+                                src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png"
+                                width="15"
+                                height="15"
+                            />
+                        </a>
+                    </span>
+
+                    <span class="author-item">
+                        <span>Jos&eacute; M. Fuertes</span><sup>1,*</sup>
+                        <a
+                            class="orcid-link"
+                            href="https://orcid.org/0000-0001-6624-4102"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="ORCID profile for José M. Fuertes"
+                        >
+                            <img
+                                alt="ORCID"
+                                src="https://info.orcid.org/wp-content/uploads/2019/11/orcid_16x16.png"
+                                width="15"
+                                height="15"
+                            />
+                        </a>
+                    </span>
+                </div>
+
+                <div class="affiliations">
+                    <p><sup>1</sup>Computer Science Department, University of Ja&eacute;n</p>
+                    <p>
+                        <sup>2</sup>Instituto Patag&oacute;nico de Ciencias Sociales y Humanas,
+                        Centro Nacional Patag&oacute;nico, CONICET, Puerto Madryn, Argentina
                     </p>
+                    <p><sup>*</sup>Equal contribution</p>
+                </div>
+
+                <div class="action-bar">
+                    <a
+                        class="btn-pill btn-pill-primary"
+                        href="https://doi.org/10.1016/j.cag.2024.104104"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                        </svg>
+                        <span>Paper (DOI)</span>
+                    </a>
+
+                    <a
+                        class="btn-pill"
+                        href="https://github.com/AlfonsoLRz/VoxelFragmentML"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                        </svg>
+                        <span>Code (GitHub)</span>
+                    </a>
+
+                    <a
+                        class="btn-pill btn-pill-accent"
+                        href="https://zenodo.org/records/13899699"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        <span>Voxel Data (Zenodo, 3 GB)</span>
+                    </a>
+
+                    <a
+                        class="btn-pill"
+                        href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <ellipse cx="12" cy="5" rx="9" ry="3" />
+                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                        </svg>
+                        <span>Complete Dataset (450 GB)</span>
+                    </a>
+
+                    <a
+                        class="btn-pill"
+                        href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                            <polyline points="2 17 12 22 22 17" />
+                            <polyline points="2 12 12 17 22 12" />
+                        </svg>
+                        <span>Meshes &amp; Point Clouds (27 GB)</span>
+                    </a>
                 </div>
             </div>
-            <br/>
-        </div>
+        </header>
 
-        <div class="container">
-            <div align="center"><h2>Citation</h2></div>
-            <hr/>
-            <pre>
-                <code>
-    @article{LopezGenerating2024,
-        title = {Generating implicit object fragment datasets for machine learning},
-        journal = {Computers & Graphics},
-        pages = {104104},
-        year = {2024},
-        issn = {0097-8493},
-        doi = {https://doi.org/10.1016/j.cag.2024.104104},
-        url = {https://www.sciencedirect.com/science/article/pii/S0097849324002395},
-        author = {Alfonso López and Antonio J. Rueda and Rafael J. Segura and Carlos J. Ogayar and Pablo Navarro and José M. Fuertes}
-    }
-                </code>
-            </pre>
-        </div>
-        <br/><br/>
+        <main>
+            <section id="overview" class="section">
+                <div class="container-wide">
+                    <div class="section-header">
+                        <span class="section-eyebrow">Pipeline Overview</span>
+                        <h2>Implicit GPU Fragmentation Workflow</h2>
+                        <p>
+                            End-to-end GPU pipeline transforming 3D meshes into voxelizations,
+                            fragmented grids, point clouds, and smoothed marching-cubes meshes.
+                        </p>
+                    </div>
+
+                    <figure class="figure-card" style="margin: 0">
+                        <img
+                            src="data/overview.png"
+                            alt="Pipeline overview showing voxelization, seed instancing, erosion, marching cubes triangulation, and export to fragmented grids, point clouds, and triangle meshes"
+                        />
+                        <figcaption class="figure-caption">
+                            <strong>Figure 1.</strong> Overview of the GPU-based fragmentation
+                            method: voxelization, biased and additional seed instancing, erosion,
+                            and triangulation via marching cubes, vertex fusion, and Laplacian
+                            smoothing.
+                        </figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <section id="dataset" class="section section-alt">
+                <div class="container">
+                    <div class="section-header">
+                        <span class="section-eyebrow">Dataset</span>
+                        <h2>Iberian Vessel Fragment Dataset</h2>
+                        <p>
+                            Multi-representation benchmark built for machine learning models in 3D
+                            fragment assembly and archaeological reconstruction.
+                        </p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" data-count-to="1052">1,052</div>
+                            <div class="stat-label">Iberian Vessels</div>
+                            <div class="stat-note">Original intact meshes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" data-count-to="1040428">1,040,428</div>
+                            <div class="stat-label">Meshes &amp; Point Clouds</div>
+                            <div class="stat-note">1,024 pts &amp; marching cubes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" data-count-to="187257">187,257</div>
+                            <div class="stat-label">Voxelizations</div>
+                            <div class="stat-note">Up to 128&sup3; resolution</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" data-count-from="2" data-count-to="10">2 to 10</div>
+                            <div class="stat-label">Fragments per Model</div>
+                            <div class="stat-note">Capped at 1k per vessel</div>
+                        </div>
+                    </div>
+
+                    <div class="prose-card">
+                        <p>
+                            Our fragment dataset was generated from <strong>1,052 Iberian vessels</strong>,
+                            by fragmenting every mesh into between 2 and 10 pieces. The number of
+                            iterations for each fragment count was linearly interpolated in
+                            <code>[25, 15]</code>, hence generating 25 iterations while breaking models
+                            into 2 pieces, and fragmentation was stopped for every mesh once 1k
+                            fragments were obtained. A total of <strong>1,040,428</strong> point clouds
+                            and triangle meshes have been released together with
+                            <strong>187,257</strong> voxelizations (of which 1,052 store the original
+                            mesh). Triangle meshes are saved in their original format as obtained from
+                            marching cubes, point clouds are sampled with 1,024 points, and
+                            voxelizations reach a resolution of up to 128<sup>3</sup>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="container-wide">
+                    <figure class="figure-card" style="margin: 0">
+                        <img
+                            src="data/dataset.png"
+                            alt="Assembled fragments of Iberian vessels from the dataset"
+                            loading="lazy"
+                        />
+                        <figcaption class="figure-caption">
+                            <strong>Figure 2.</strong> Assembled fragments of Iberian vessels
+                            generated across multiple fracture counts and resolutions.
+                        </figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <section id="preview-3d" class="section">
+                <div class="container-wide">
+                    <div class="section-header">
+                        <span class="section-eyebrow">Interactive Inspection</span>
+                        <h2>3D Representation Comparison</h2>
+                        <p>
+                            Drag to rotate and scroll to zoom on paired voxel, triangle-mesh, and
+                            point-cloud samples from two vessels in the dataset.
+                        </p>
+                    </div>
+
+                    <div id="local-cors-notice" class="local-cors-notice" role="status">
+                        Local <code>file://</code> viewing blocks interactive 3D
+                        <code>.glb</code> loading due to browser CORS restrictions. Serve
+                        <code>docs/</code> over HTTP (for example,
+                        <code>python -m http.server</code>) to preview the 3D models locally.
+                    </div>
+
+                    <div class="vessel-group">
+                        <div class="vessel-group-header">
+                            <div class="vessel-group-title">
+                                <h3>BA_87bis_1</h3>
+                                <div class="vessel-meta-pills">
+                                    <span class="meta-pill">6 fragments</span>
+                                    <span class="meta-pill">128&sup3; grid</span>
+                                    <span class="meta-pill">17th iteration</span>
+                                </div>
+                            </div>
+                            <span class="viewer-hint">Drag to orbit &middot; Scroll to zoom</span>
+                        </div>
+
+                        <div class="viewer-grid">
+                            <div class="viewer-card">
+                                <div class="viewer-card-top">
+                                    <span class="viewer-card-title">Voxel Grid</span>
+                                    <span class="viewer-card-ext">.vox.glb</span>
+                                </div>
+                                <model-viewer
+                                    alt="BA_87bis_1 voxelized fragments"
+                                    src="data/vessel/BA_87bis_1_6f_128r_17it.vox.glb"
+                                    exposure=".8"
+                                    camera-orbit="-90deg 90deg 105%"
+                                    auto-rotate
+                                    camera-controls
+                                ></model-viewer>
+                            </div>
+
+                            <div class="viewer-card">
+                                <div class="viewer-card-top">
+                                    <span class="viewer-card-title">Triangle Mesh</span>
+                                    <span class="viewer-card-ext">_mesh.glb</span>
+                                </div>
+                                <model-viewer
+                                    alt="BA_87bis_1 triangle mesh fragments"
+                                    src="data/vessel/BA_87bis_1_6f_128r_17it_mesh.glb"
+                                    exposure=".8"
+                                    camera-orbit="90deg 90deg 105%"
+                                    auto-rotate
+                                    camera-controls
+                                ></model-viewer>
+                            </div>
+
+                            <div class="viewer-card">
+                                <div class="viewer-card-top">
+                                    <span class="viewer-card-title">Point Cloud</span>
+                                    <span class="viewer-card-ext">_pc.glb</span>
+                                </div>
+                                <model-viewer
+                                    alt="BA_87bis_1 point cloud fragments"
+                                    src="data/vessel/BA_87bis_1_6f_128r_17it_pc.glb"
+                                    exposure=".8"
+                                    camera-orbit="90deg 90deg 105%"
+                                    auto-rotate
+                                    camera-controls
+                                ></model-viewer>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vessel-group">
+                        <div class="vessel-group-header">
+                            <div class="vessel-group-title">
+                                <h3>CC_04_4</h3>
+                                <div class="vessel-meta-pills">
+                                    <span class="meta-pill">5 fragments</span>
+                                    <span class="meta-pill">128&sup3; grid</span>
+                                    <span class="meta-pill">9th iteration</span>
+                                </div>
+                            </div>
+                            <span class="viewer-hint">Drag to orbit &middot; Scroll to zoom</span>
+                        </div>
+
+                        <div class="viewer-grid">
+                            <div class="viewer-card">
+                                <div class="viewer-card-top">
+                                    <span class="viewer-card-title">Voxel Grid</span>
+                                    <span class="viewer-card-ext">.vox.glb</span>
+                                </div>
+                                <model-viewer
+                                    alt="CC_04_4 voxelized fragments"
+                                    src="data/vessel/CC_04_4_5f_128r_9it.vox.glb"
+                                    exposure=".8"
+                                    camera-orbit="-90deg 90deg 105%"
+                                    auto-rotate
+                                    camera-controls
+                                ></model-viewer>
+                            </div>
+
+                            <div class="viewer-card">
+                                <div class="viewer-card-top">
+                                    <span class="viewer-card-title">Triangle Mesh</span>
+                                    <span class="viewer-card-ext">.glb</span>
+                                </div>
+                                <model-viewer
+                                    alt="CC_04_4 triangle mesh fragments"
+                                    src="data/vessel/CC_04_4_5f_128r_9it.glb"
+                                    exposure=".8"
+                                    camera-orbit="90deg 90deg 105%"
+                                    auto-rotate
+                                    camera-controls
+                                ></model-viewer>
+                            </div>
+
+                            <div class="viewer-card">
+                                <div class="viewer-card-top">
+                                    <span class="viewer-card-title">Point Cloud</span>
+                                    <span class="viewer-card-ext">_pc.glb</span>
+                                </div>
+                                <model-viewer
+                                    alt="CC_04_4 point cloud fragments"
+                                    src="data/vessel/CC_04_4_5f_128r_9it_pc.glb"
+                                    exposure=".8"
+                                    camera-orbit="90deg 90deg 105%"
+                                    auto-rotate
+                                    camera-controls
+                                ></model-viewer>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="download" class="section section-alt">
+                <div class="container">
+                    <div class="section-header">
+                        <span class="section-eyebrow">Data Download</span>
+                        <h2>Accessing the Dataset</h2>
+                        <p>
+                            The full dataset is hosted at
+                            <a
+                                href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >our research institute&apos;s page</a
+                            >, alongside two lighter distributions. If your work focuses on implicit
+                            data or voxels, we encourage starting with the Zenodo release.
+                        </p>
+                    </div>
+
+                    <div class="cards-grid-3">
+                        <article class="download-card featured">
+                            <div class="card-badge-row">
+                                <span class="size-badge">3 GB</span>
+                                <span class="rec-badge">Recommended for Voxels</span>
+                            </div>
+                            <h3>Voxel Data Only (Zenodo)</h3>
+                            <p>
+                                Compact distribution composed exclusively of compressed voxel grids,
+                                ideal for implicit and volumetric fragment assembly research.
+                            </p>
+                            <a
+                                class="card-link-btn"
+                                href="https://zenodo.org/records/13899699"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Download from Zenodo
+                            </a>
+                        </article>
+
+                        <article class="download-card">
+                            <div class="card-badge-row">
+                                <span class="size-badge">450 GB</span>
+                            </div>
+                            <h3>Complete Fragment Dataset</h3>
+                            <p>
+                                Split into eight archives (~50 GB each) containing the full collection
+                                of compressed voxel data, point clouds, and triangle meshes.
+                            </p>
+                            <a
+                                class="card-link-btn"
+                                href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Open CEATIC (UJA) Page
+                            </a>
+                        </article>
+
+                        <article class="download-card">
+                            <div class="card-badge-row">
+                                <span class="size-badge">27 GB</span>
+                                <span class="warn-badge">Testing Subset</span>
+                            </div>
+                            <h3>Meshes &amp; Point Clouds (Partial)</h3>
+                            <p>
+                                Uncompressed <code>.obj</code> and <code>.ply</code> subset
+                                (<code>vessels_200_obj_ply_no_zipped.zip</code>) with decimated
+                                fragments of 200 models. Derived from marching cubes; may show
+                                geometric inaccuracies.
+                            </p>
+                            <a
+                                class="card-link-btn"
+                                href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Open CEATIC (UJA) Page
+                            </a>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section id="decompress" class="section">
+                <div class="container">
+                    <div class="section-header">
+                        <span class="section-eyebrow">Data Formats &amp; Tooling</span>
+                        <h2>Decompressing Binary Files</h2>
+                        <p>
+                            Sample scripts for decoding compressed voxelizations, triangle meshes,
+                            and point clouds are provided in <code>docs/decompress</code>.
+                        </p>
+                    </div>
+
+                    <div class="cards-grid-3" style="margin-bottom: 2rem">
+                        <div class="format-card">
+                            <div class="format-head">
+                                <h3>Voxel Grids</h3>
+                                <span class="lang-pill">Python</span>
+                            </div>
+                            <p>
+                                Decodes run-length encoded <code>.rle</code> volumes into padded cubic
+                                NumPy arrays (<code>.npy</code>) and visualizes downscaled voxels.
+                            </p>
+                            <div class="format-path">
+                                <a
+                                    href="https://github.com/AlfonsoLRz/VoxelFragmentML/blob/main/docs/decompress/decompress_grid.py"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <code>docs/decompress/decompress_grid.py</code>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="format-card">
+                            <div class="format-head">
+                                <h3>Triangle Meshes</h3>
+                                <span class="lang-pill">Python</span>
+                            </div>
+                            <p>
+                                Unpacks binary <code>.binm</code> vertex and face buffers into
+                                <code>_vertices.npy</code> and <code>_faces.npy</code> arrays.
+                            </p>
+                            <div class="format-path">
+                                <a
+                                    href="https://github.com/AlfonsoLRz/VoxelFragmentML/blob/main/docs/decompress/decompress_mesh.py"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <code>docs/decompress/decompress_mesh.py</code>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="format-card">
+                            <div class="format-head">
+                                <h3>Point Clouds</h3>
+                                <span class="lang-pill">C++ / PCL</span>
+                            </div>
+                            <p>
+                                Decodes octree-compressed <code>.binp</code> clouds using the Point
+                                Cloud Library (PCL) and exports binary <code>.ply</code> files.
+                            </p>
+                            <div class="format-path">
+                                <a
+                                    href="https://github.com/AlfonsoLRz/VoxelFragmentML/tree/main/docs/decompress/decompress_point_cloud"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <code>docs/decompress/decompress_point_cloud/</code>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <figure class="figure-card" style="margin: 0">
+                        <img
+                            src="data/decompress_binaries.png"
+                            alt="Matplotlib rendering of uncompressed triangle mesh, voxel grid, and point cloud"
+                            loading="lazy"
+                        />
+                        <figcaption class="figure-caption">
+                            <strong>Figure 3.</strong> Rendering uncompressed triangle mesh, voxel
+                            grid, and point cloud data produced by the decompression scripts.
+                        </figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <section id="classification" class="section section-alt">
+                <div class="container">
+                    <div class="section-header">
+                        <span class="section-eyebrow">Archaeological Metadata</span>
+                        <h2>Vessel classification</h2>
+                        <p>
+                            Root filenames encode archaeological vessel categories across eleven
+                            Iberian ceramic profiles.
+                        </p>
+                    </div>
+
+                    <div class="split-grid">
+                        <div class="prose-card" style="margin-bottom: 0">
+                            <p>
+                                The root name of the files in our dataset corresponds to a vessel
+                                category, as detailed in our previous work. Archaeological artefacts
+                                are rarely recovered intact; small fragments are far more
+                                common, making digitization and real-world 3D benchmarking
+                                challenging.
+                            </p>
+                            <p style="margin-top: 1rem">
+                                To support classification and shape-analysis research alongside
+                                fragment assembly, we provide a <code>class.csv</code> file mapping
+                                each vessel to its corresponding profile class.
+                            </p>
+                        </div>
+
+                        <figure class="figure-card" style="margin: 0">
+                            <img
+                                src="data/navarro_2022.jpg"
+                                alt="Eleven Iberian vessel cross-section profiles"
+                                loading="lazy"
+                            />
+                            <figcaption class="figure-caption">
+                                <strong>Figure 4.</strong> Eleven vessel profiles, as annotated in
+                                the provided <code>class.csv</code> file.
+                            </figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </section>
+
+            <section id="code" class="section">
+                <div class="container">
+                    <div class="section-header">
+                        <span class="section-eyebrow">Open-Source Implementation</span>
+                        <h2>Fragmentation Engine &amp; Build Setup</h2>
+                        <p>
+                            The C++23 / OpenGL 4.6 compute-shader codebase for generating custom
+                            fragment datasets is hosted in this repository under the MIT License.
+                        </p>
+                    </div>
+
+                    <div class="spec-grid">
+                        <div class="spec-card">
+                            <h3>Windows &amp; MSVC Configuration</h3>
+                            <ul class="spec-list">
+                                <li>
+                                    Primary target: <strong>Windows</strong> via the included
+                                    <code>MeshFragments.sln</code> Visual Studio solution.
+                                </li>
+                                <li>
+                                    Platform toolset: <code>v143</code> &middot; Language standard:
+                                    <code>C++ 23</code>.
+                                </li>
+                                <li>
+                                    Package management via <code>vcpkg</code>: run
+                                    <code>vcpkg integrate install</code> after bootstrapping
+                                    <code>vcpkg</code>.
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="spec-card">
+                            <h3>Dependencies</h3>
+                            <div class="tag-cloud">
+                                <span class="dep-tag">OpenGL 4.6</span>
+                                <span class="dep-tag">GLFW 3.3.7</span>
+                                <span class="dep-tag">GLEW 2.2.0</span>
+                                <span class="dep-tag">GLM 0.9.9.8</span>
+                                <span class="dep-tag">Assimp 5.2.4</span>
+                                <a
+                                    class="dep-tag"
+                                    href="https://github.com/sp4cerat/Fast-Quadric-Mesh-Simplification"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    >simplify</a
+                                >
+                                <a
+                                    class="dep-tag"
+                                    href="https://github.com/aiekick/MagicaVoxel_File_Writer"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    >MagicaVoxel File Writer</a
+                                >
+                            </div>
+                            <p style="margin: 0.9rem 0 0; font-size: 0.88rem; color: var(--text-muted)">
+                                <code>simplify</code> and <code>MagicaVoxel File Writer</code> are
+                                already bundled in <code>MeshFragments/Libraries/</code>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="citation" class="section section-alt">
+                <div class="container">
+                    <div class="section-header">
+                        <span class="section-eyebrow">Reference</span>
+                        <h2>Citation</h2>
+                        <p>
+                            If you use our code or the Iberian vessel fragment dataset in your
+                            research, please cite our <em>Computers &amp; Graphics</em> paper.
+                        </p>
+                    </div>
+
+                    <div class="bibtex-box">
+                        <div class="bibtex-header">
+                            <span class="bibtex-label">BibTeX</span>
+                            <button type="button" class="copy-btn" id="copy-bibtex-btn">
+                                Copy BibTeX
+                            </button>
+                        </div>
+                        <pre id="bibtex-code">@article{LopezGenerating2024,
+    title = {Generating implicit object fragment datasets for machine learning},
+    journal = {Computers &amp; Graphics},
+    pages = {104104},
+    year = {2024},
+    issn = {0097-8493},
+    doi = {https://doi.org/10.1016/j.cag.2024.104104},
+    url = {https://www.sciencedirect.com/science/article/pii/S0097849324002395},
+    author = {Alfonso L&oacute;pez and Antonio J. Rueda and Rafael J. Segura and Carlos J. Ogayar and Pablo Navarro and Jos&eacute; M. Fuertes},
+    keywords = {Voxel, Fragmentation, Fracture dataset, Voronoi, GPU programming}
+}</pre>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="container">
+                <p>
+                    <strong>VoxelFragmentML</strong> &middot; Released under the
+                    <a
+                        href="https://github.com/AlfonsoLRz/VoxelFragmentML/blob/main/LICENSE"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >MIT License</a
+                    >
+                </p>
+                <p>
+                    Computer Science Department, University of Ja&eacute;n &amp; IPCSH (CONICET)
+                </p>
+            </div>
+        </footer>
 
         <script
-            src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-            integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-            crossorigin="anonymous"
+            type="module"
+            src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"
         ></script>
-        <script
-            src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
-            integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo"
-            crossorigin="anonymous"
-        ></script>
-        <script
-            src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"
-            integrity="sha384-OgVRvuATP1z7JjHLkuOU7Xw704+h835Lr+6QL9UvYjZE3Ipu6Tp75j7Bh/kR0JKI"
-            crossorigin="anonymous"
-        ></script>
-		<!-- Import the component -->
-		<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+        <script>
+            (function () {
+                const btn = document.getElementById("copy-bibtex-btn");
+                const code = document.getElementById("bibtex-code");
+                if (btn && code) {
+                    btn.addEventListener("click", async function () {
+                        const text = code.textContent;
+                        try {
+                            await navigator.clipboard.writeText(text);
+                        } catch (_) {
+                            const range = document.createRange();
+                            range.selectNodeContents(code);
+                            const selection = window.getSelection();
+                            selection.removeAllRanges();
+                            selection.addRange(range);
+                            document.execCommand("copy");
+                            selection.removeAllRanges();
+                        }
+                        btn.textContent = "Copied!";
+                        btn.classList.add("copied");
+                        setTimeout(function () {
+                            btn.textContent = "Copy BibTeX";
+                            btn.classList.remove("copied");
+                        }, 1800);
+                    });
+                }
+
+                if (window.location.protocol === "file:") {
+                    const notice = document.getElementById("local-cors-notice");
+                    if (notice) notice.classList.add("visible");
+                }
+
+                const statEls = document.querySelectorAll(".stat-value[data-count-to]");
+                const prefersReducedMotion =
+                    window.matchMedia &&
+                    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+                if (!statEls.length || prefersReducedMotion || !("IntersectionObserver" in window)) {
+                    return;
+                }
+
+                const fmt = new Intl.NumberFormat("en-US");
+                const animateStat = function (el) {
+                    const target = Number(el.dataset.countTo);
+                    const fromTarget = el.dataset.countFrom ? Number(el.dataset.countFrom) : null;
+                    const duration = 1000;
+                    const startTime = performance.now();
+
+                    const tick = function (now) {
+                        const t = Math.min((now - startTime) / duration, 1);
+                        const eased = 1 - Math.pow(1 - t, 3);
+                        if (fromTarget !== null) {
+                            const curA = Math.round(fromTarget * eased);
+                            const curB = Math.round(target * eased);
+                            el.textContent = curA + " to " + curB;
+                        } else {
+                            el.textContent = fmt.format(Math.round(target * eased));
+                        }
+                        if (t < 1) {
+                            requestAnimationFrame(tick);
+                        } else {
+                            el.textContent =
+                                fromTarget !== null
+                                    ? fromTarget + " to " + target
+                                    : fmt.format(target);
+                        }
+                    };
+
+                    requestAnimationFrame(tick);
+                };
+
+                const observer = new IntersectionObserver(
+                    function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.isIntersecting) {
+                                animateStat(entry.target);
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    },
+                    { threshold: 0.3 }
+                );
+
+                statEls.forEach(function (el) {
+                    observer.observe(el);
+                });
+            })();
+        </script>
     </body>
 </html>

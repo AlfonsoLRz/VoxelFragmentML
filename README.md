@@ -8,17 +8,26 @@
 ![assimp](https://img.shields.io/badge/assimp-5.2.4-orange.svg) 
 ![license](https://img.shields.io/badge/license-MIT-blue.svg)
 
+<a href="https://alfonsolrz.github.io/VoxelFragmentML/" target="_blank">[Project Page]</a>
 <a href="https://doi.org/10.1016/j.cag.2024.104104" target="_blank">[Paper]</a>
 <a href="https://zenodo.org/records/13899699" target="_blank">[Voxel data (Zenodo, 3GB)]</a>
 <a href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/" target="_blank">[Complete dataset (450 GB)]</a>
 <a href="https://s5-ceatic.ujaen.es/fragment-dataset-uja/" target="_blank">[Triangle meshes and point clouds (partial, 27 GB)]</a>
 
-GPU-based fragmentation of voxelizations using OpenGL compute shaders. This project is aimed at generating datasets for training fragment assembly models. While this fragmentation method can be applied over any mesh, this work specifically focus on archaeological artefacts such as those depicted in *Figure 1*.
+GPU-based fragmentation of voxelizations using OpenGL 4.6 compute shaders. This project is aimed at generating datasets for training fragment assembly models. While this fragmentation method can be applied over any mesh, this work specifically focuses on archaeological artefacts such as those depicted in *Figure 1*.
 
  <p align="center">
     <img src="docs/data/dataset.png"/></br>
     <em>Figure 1. Assembled fragments of Iberian vessels.</em>
 </p>
+
+## Dataset overview
+
+The released dataset is built from **1,052 Iberian vessels**, fragmented into **2 to 10 pieces** per model (with iteration counts linearly interpolated in `[25, 15]` and stopped once 1k fragments were obtained per mesh). Across the collection, it provides:
+
+- **1,040,428** triangle meshes (marching cubes) and point clouds (1,024 points each).
+- **187,257** voxelizations up to `128³` resolution (including 1,052 original intact meshes).
+- **Vessel classification (`class.csv`)**: eleven Iberian ceramic profile categories encoded in the root filenames (see the [project page](https://alfonsolrz.github.io/VoxelFragmentML/#classification) for visual examples and interactive 3D previews).
 
 ## Dependencies
 
@@ -54,7 +63,11 @@ The whole fragment data is available at <a href="https://s5-ceatic.ujaen.es/frag
 
 ## Decompress binary data
 
-The scripts to decompress binary grids, meshes and point clouds are available at `docs/decompress`. Point clouds are decompressed in C++ using the Point Cloud Library (PCL), whereas the other formats are decompressed using Python.
+The scripts to decompress binary grids, meshes and point clouds are available at [`docs/decompress`](docs/decompress):
+
+- **Voxel grids (`.rle` &rarr; `.npy`)**: Python script [`docs/decompress/decompress_grid.py`](docs/decompress/decompress_grid.py).
+- **Triangle meshes (`.binm` &rarr; `_vertices.npy`, `_faces.npy`)**: Python script [`docs/decompress/decompress_mesh.py`](docs/decompress/decompress_mesh.py).
+- **Point clouds (`.binp` &rarr; `.ply`)**: C++ implementation using the Point Cloud Library (PCL) in [`docs/decompress/decompress_point_cloud`](docs/decompress/decompress_point_cloud).
 
 <p align="center">
     <img src="docs/data/decompress_binaries.png">
